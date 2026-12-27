@@ -45,7 +45,7 @@ function logo(name) {
     '<path d="M32 4 60 32 32 60 4 32z"/>', '<rect x="34" width="30" height="64"/>', '<path d="M0 0h64L0 40z"/>',
   ][(h >>> 3) % 6];
   const letters = (name.match(/[A-Z0-9]/g) || [name[0] || '?']).slice(0, 2).join('').toUpperCase().replace(/[<&>]/g, '');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${bg}"/><g fill="#fff" opacity=".16">${shape}</g><text x="32" y="41" font-family="Georgia,serif" font-size="26" font-weight="700" text-anchor="middle" fill="${ink}">${letters}</text></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${bg}"/><g fill="#fff" opacity=".16">${shape}</g><text x="32" y="41" font-family="system-ui,Segoe UI,sans-serif" font-size="24" font-weight="700" text-anchor="middle" fill="${ink}">${letters}</text></svg>`;
   return el('img', { className: 'logo', alt: '', src: 'data:image/svg+xml,' + encodeURIComponent(svg) });
 }
 
@@ -73,7 +73,7 @@ function insights() {
 // Cards per page come from the space available, so the page never has to scroll.
 function layout() {
   const { clientWidth: w, clientHeight: h } = $('#grid');
-  const cols = Math.max(1, Math.min(4, Math.floor(w / 270)));
+  const cols = Math.max(1, Math.min(4, Math.floor(w / 320)));
   const rows = Math.max(1, Math.min(3, Math.floor(h / 180)));
   $('#grid').style.gridTemplate = `repeat(${rows}, minmax(0, 1fr)) / repeat(${cols}, minmax(0, 1fr))`;
   return cols * rows;
@@ -85,6 +85,8 @@ function render() {
   if (!portfolios[tab]) tab = 'ideation';
   const inTab = key => data.items.filter(v => portfolios[key]?.stages.includes(v.stage));
   document.body.dataset.tab = tab;
+  $('#title').textContent = portfolios[tab].title;
+  $('#subtitle').textContent = STOPS[tab]?.[0] || '';
   $('#tabs').replaceChildren(...Object.entries(portfolios).map(([key, p]) => el('button', {
     className: `stop ${key}${key === tab ? ' on' : ''}`, ariaCurrent: key === tab ? 'page' : 'false',
     onclick: () => { tab = key; page = 0; location.hash = key; render(); },

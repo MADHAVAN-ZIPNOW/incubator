@@ -11,25 +11,29 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <header>
+  <aside>
     <div class="brand"><img src="/icon-192.png" alt=""><span>Incubator Hub</span></div>
-    <button id="add" class="primary">+ New<span class="wide"> venture</span></button>
-    <a id="signout" href="/auth/logout">Sign out</a>
-  </header>
-  <nav id="tabs" aria-label="Portfolios"></nav>
-  <div id="tools">
-    <input id="search" type="search" placeholder="Search name, domain or idea" aria-label="Search">
-    <select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="score">Top score first</option></select>
-    <button id="insights">Insights</button>
-    <a href="/api/export" download>Export</a>
+    <nav id="tabs" aria-label="Portfolios"></nav>
+    <div class="links">
+      <button id="insights">Insights</button>
+      <a href="/api/export" download>Export</a>
+      <a id="signout" href="/auth/logout">Sign out</a>
+    </div>
+  </aside>
+  <div id="app">
+    <header>
+      <div class="title"><h1 id="title">Ideation Lab</h1><p id="subtitle"></p></div>
+      <input id="search" type="search" placeholder="Search ventures" aria-label="Search">
+      <select id="sort" aria-label="Sort"><option value="new">Newest</option><option value="score">Top score</option></select>
+      <button id="add" class="primary">+ New<span class="wide"> venture</span></button>
+    </header>
+    <p id="notice" hidden></p>
+    <main id="grid"></main>
+    <footer>
+      <span id="page"></span>
+      <div><button id="prev">&larr; Previous</button> <button id="next">Next &rarr;</button></div>
+    </footer>
   </div>
-  <p id="notice" hidden></p>
-  <main id="grid"></main>
-  <footer>
-    <button id="prev">&larr; Previous</button>
-    <span id="page"></span>
-    <button id="next">Next &rarr;</button>
-  </footer>
 
   <dialog id="editor">
     <form id="form">
