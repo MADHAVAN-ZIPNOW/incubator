@@ -27,6 +27,11 @@ test('sign-in, automatic fields, promote and delete', async t => {
   assert.equal(up.stage, 'Launched');
   assert.equal(up.name, v.name);
   assert.equal(up.customers, 3);
+  assert.deepEqual(up.history.map(h => h.stage), ['Spark', 'Launched']);
+  assert.equal(up.score, 50);
+  await call('/api/ventures/' + v.id, 'PATCH', { next: '=1+1', impact: 99 });
+  const csv = await fetch(`http://localhost:${server.address().port}/api/export`, { headers: { cookie: `session=${seal('k', 'session', { email: 'me@x.com' }, 60)}` } });
+  assert.match(await csv.text(), /"'=1\+1"/);
   assert.equal((await call('/api/ventures', 'POST', { pitch: 'x' }))[0], 400);
   assert.equal((await call('/api/ventures', 'POST', { pitch: 'bad link here', link: 'javascript:1' }))[0], 400);
   assert.equal((await openStore('', file).then(s => s.list())).length, 1);

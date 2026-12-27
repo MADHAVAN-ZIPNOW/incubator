@@ -49,6 +49,27 @@ function logo(name) {
   return el('img', { className: 'logo', alt: '', src: 'data:image/svg+xml,' + encodeURIComponent(svg) });
 }
 
+const days = v => Math.floor((Date.now() - new Date(v.history?.at(-1)?.at || v.created)) / 864e5);
+const allStages = () => Object.values(data.portfolios).flatMap(p => p.stages);
+
+function insights() {
+  const items = data.items, ideas = data.portfolios.ideation.stages;
+  const stat = (value, label) => el('div', {}, el('strong', {}, String(value)), el('small', {}, label));
+  $('#stats').replaceChildren(
+    stat(items.length, 'ventures'),
+    stat(items.reduce((n, v) => n + v.customers, 0), 'customers'),
+    stat(items.filter(v => v.sales === 'Revenue generating').length, 'earning revenue'),
+    stat(items.length ? Math.round(items.reduce((n, v) => n + (v.score || 50), 0) / items.length) : 0, 'average score'));
+  const list = (title, rows) => el('section', {}, el('h3', {}, title),
+    ...(rows.length ? rows : [['Nothing yet', '']]).map(([a, b]) => el('p', {}, el('span', {}, a), el('b', {}, b))));
+  const domains = Object.entries(items.reduce((m, v) => ({ ...m, [v.domain]: (m[v.domain] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1]);
+  $('#columns').replaceChildren(
+    list('Back next', items.filter(v => ideas.includes(v.stage)).sort((a, b) => (b.score || 50) - (a.score || 50)).slice(0, 4).map(v => [v.name, String(v.score || 50)])),
+    list('Stuck 30+ days', items.filter(v => v.stage !== 'Scaling' && days(v) >= 30).sort((a, b) => days(b) - days(a)).slice(0, 4).map(v => [v.name, days(v) + 'd'])),
+    list('By domain', domains.slice(0, 4).map(([d, n]) => [d, String(n)])));
+  $('#board').showModal();
+}
+
 // Cards per page come from the space available, so the page never has to scroll.
 function layout() {
   const { clientWidth: w, clientHeight: h } = $('#grid');
@@ -70,11 +91,14 @@ function render() {
   }, icon(key), el('span', { className: 'label' }, el('strong', {}, p.title), el('small', {}, STOPS[key]?.[0] || '')),
     el('b', {}, String(inTab(key).length)))));
 
-  const items = inTab(tab), size = layout(), pages = Math.max(1, Math.ceil(items.length / size));
+  const term = $('#search').value.trim().toLowerCase();
+  const matches = inTab(tab).filter(v => !term || `${v.name} ${v.domain} ${v.pitch}`.toLowerCase().includes(term));
+  if ($('#sort').value === 'score') matches.sort((a, b) => (b.score || 50) - (a.score || 50));
+  const items = matches, size = layout(), pages = Math.max(1, Math.ceil(items.length / size));
   page = Math.min(page, pages - 1);
   $('#grid').replaceChildren(...items.slice(page * size, (page + 1) * size).map(card));
   if (!items.length) $('#grid').replaceChildren(el('div', { className: 'empty' },
-    el('h2', {}, 'No ventures here yet'), el('p', {}, 'Choose “New venture” and describe your idea in one line.')));
+    el('h2', {}, term ? 'No match' : 'No ventures here yet'), el('p', {}, term ? 'Try another word.' : 'Choose “New venture” and describe your idea in one line.')));
   $('#page').textContent = `Page ${page + 1} of ${pages}`;
   $('#prev').disabled = page === 0;
   $('#next').disabled = page >= pages - 1;
@@ -84,10 +108,11 @@ function card(v) {
   const stages = data.portfolios[tab].stages;
   return el('button', { className: 'card', onclick: () => open(v) },
     el('span', { className: 'top' }, logo(v.name), el('span', {}, el('strong', {}, v.name), el('small', {}, v.domain))),
-    el('span', { className: 'pitch' }, v.pitch),
+    el('span', { className: 'pitch' }, v.pitch, ...(v.next ? [el('span', { className: 'next' }, 'Next: ' + v.next)] : [])),
     el('span', { className: 'steps', title: v.stage }, ...stages.map((_, i) => el('i', { className: i <= stages.indexOf(v.stage) ? 'done' : '' }))),
     el('span', { className: 'tags' },
       el('em', { className: 'stage' }, v.stage),
+      el('em', { className: 'score', title: 'ICE score' }, '★ ' + (v.score || 50)),
       el('em', { className: v.sales === 'Revenue generating' ? 'good' : '' }, v.sales),
       el('em', {}, v.customers ? `${v.customers} customer${v.customers > 1 ? 's' : ''}` : 'No customers')));
 }
@@ -104,11 +129,16 @@ function open(v) {
   $('#error').textContent = '';
   $('#heading').textContent = v ? v.name : 'New venture';
   $('#delete').hidden = !v;
+  const following = v && allStages()[allStages().indexOf(v.stage) + 1];
+  $('#advance').hidden = !following;
+  $('#advance').textContent = following ? `Advance to ${following}` : '';
+  $('#advance').onclick = () => { form.elements.stage.value = following; form.requestSubmit(); };
+  $('#age').textContent = v ? `${days(v)} day${days(v) === 1 ? '' : 's'} in ${v.stage}` : '';
   const auto = () => el('option', { value: '' }, 'Automatic');
   form.elements.stage.replaceChildren(...(v ? [] : [auto()]), ...Object.values(data.portfolios).map(p =>
     el('optgroup', { label: p.title }, ...p.stages.map(s => el('option', { value: s }, s)))));
   form.elements.sales.replaceChildren(...(v ? [] : [auto()]), ...data.sales.map(s => el('option', { value: s }, s)));
-  if (v) for (const key of ['pitch', 'name', 'domain', 'stage', 'sales', 'customers', 'link']) form.elements[key].value = v[key];
+  if (v) for (const key of ['pitch', 'name', 'domain', 'stage', 'sales', 'customers', 'link', 'impact', 'confidence', 'ease', 'next']) form.elements[key].value = v[key] ?? '';
   preview();
   $('#editor').showModal();
 }
@@ -136,7 +166,7 @@ $('#suggest').onclick = async () => {
 };
 form.onsubmit = async event => {
   event.preventDefault();
-  const button = form.querySelector('.primary');
+  const button = $('#save');
   button.disabled = true;
   try {
     const saved = await api(editing ? 'ventures/' + editing.id : 'ventures', editing ? 'PATCH' : 'POST', Object.fromEntries(new FormData(form)));
@@ -154,6 +184,9 @@ $('#delete').onclick = async () => {
   catch (e) { $('#error').textContent = e.message; }
 };
 $('#lock').addEventListener('cancel', e => e.preventDefault());
+$('#search').oninput = $('#sort').onchange = () => { page = 0; render(); };
+$('#insights').onclick = insights;
+$('#close').onclick = () => $('#board').close();
 $('#add').onclick = () => open();
 $('#cancel').onclick = () => $('#editor').close();
 

@@ -4,6 +4,9 @@ Track ventures through three portfolios: **Ideation Lab** (Spark, Validation), *
 and **Ventures** (Launched, Go-to-Market, Scaling). Describe an idea in one line and the name, logo, domain and stage are
 filled in automatically by simple rules (no AI service). You can change any of them.
 
+Each venture has an **ICE score** (impact, confidence, ease), a **next step** and a stage history. The list can be searched,
+sorted by score and exported to CSV; **Insights** shows totals, what to back next and what has not moved for 30 days.
+
 ## Run
 
     npm install

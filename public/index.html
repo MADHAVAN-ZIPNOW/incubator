@@ -17,6 +17,12 @@
     <a id="signout" href="/auth/logout">Sign out</a>
   </header>
   <nav id="tabs" aria-label="Portfolios"></nav>
+  <div id="tools">
+    <input id="search" type="search" placeholder="Search name, domain or idea" aria-label="Search">
+    <select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="score">Top score first</option></select>
+    <button id="insights">Insights</button>
+    <a href="/api/export" download>Export</a>
+  </div>
   <p id="notice" hidden></p>
   <main id="grid"></main>
   <footer>
@@ -27,7 +33,7 @@
 
   <dialog id="editor">
     <form id="form">
-      <div class="head"><div id="logo"></div><h2 id="heading"></h2></div>
+      <div class="head"><div id="logo"></div><div><h2 id="heading"></h2><small id="age"></small></div></div>
       <label class="full">What is the idea?<textarea name="pitch" rows="2" maxlength="280" required minlength="5"
         placeholder="e.g. An app to track team leave requests"></textarea></label>
       <label>Name<span class="row"><input name="name" maxlength="40" placeholder="Automatic"><button type="button" id="suggest" title="Suggest a name">&#8635;</button></span></label>
@@ -36,13 +42,25 @@
       <label>Commercial status<select name="sales"></select></label>
       <label>Customers<input name="customers" type="number" min="0" placeholder="0"></label>
       <label>Live link<input name="link" type="url" maxlength="200" placeholder="https://"></label>
+      <label class="third">Impact (1-10)<input name="impact" type="number" min="1" max="10" placeholder="5"></label>
+      <label class="third">Confidence<input name="confidence" type="number" min="1" max="10" placeholder="5"></label>
+      <label class="third">Ease<input name="ease" type="number" min="1" max="10" placeholder="5"></label>
+      <label class="full">Next step<input name="next" maxlength="120" placeholder="e.g. Interview five users"></label>
       <p id="error" class="full" role="alert"></p>
       <div class="actions full">
         <button type="button" id="delete" class="danger">Delete</button>
+        <button type="button" id="advance"></button>
         <button type="button" id="cancel">Cancel</button>
-        <button class="primary">Save</button>
+        <button id="save" class="primary">Save</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog id="board">
+    <h2>Portfolio insights</h2>
+    <div id="stats"></div>
+    <div id="columns"></div>
+    <div class="actions"><button id="close">Close</button></div>
   </dialog>
 
   <dialog id="lock">

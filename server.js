@@ -45,6 +45,14 @@ export async function createApp({ store, auth = authConfig(), hosted = !!process
       const items = (await store.list()).sort((a, b) => b.created.localeCompare(a.created));
       return send(res, 200, { items, portfolios: PORTFOLIOS, sales: SALES, durable: store.durable });
     }
+    if (resource === 'export' && m === 'GET') {
+      const keys = ['name', 'domain', 'stage', 'sales', 'customers', 'score', 'next', 'pitch', 'link', 'created'];
+      // A leading = + - @ would run as a formula in a spreadsheet, so it is quoted off.
+      const cell = x => `"${String(x ?? '').replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
+      const rows = [keys, ...(await store.list()).map(v => keys.map(k => v[k]))].map(r => r.map(cell).join(','));
+      res.setHeader('Content-Disposition', 'attachment; filename="incubator-hub.csv"');
+      return send(res, 200, rows.join('\r\n'), 'text/csv; charset=utf-8');
+    }
     if (resource === 'name' && m === 'POST') {
       const { pitch = '', variant = 0 } = await readBody(req);
       return send(res, 200, { name: nameFor(String(pitch).slice(0, 280), Math.trunc(Number(variant)) || 0) });
