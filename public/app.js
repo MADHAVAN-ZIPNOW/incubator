@@ -220,4 +220,14 @@ new ResizeObserver(() => render()).observe($('#grid'));
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
 const problem = { denied: 'This account is not allowed here.', failed: 'Sign-in did not finish. Please try again.', setup: 'Sign-in is not set up on the server yet.' };
 $('#lockError').textContent = problem[new URLSearchParams(location.search).get('error')] || '';
+// Live updates. Loading again on every (re)connect also picks up anything missed while the line was down.
+let live;
+function connect() {
+  live?.close();
+  live = new EventSource('/api/events');
+  live.onopen = live.onmessage = () => load();
+}
+// A phone pauses the line in the background, so start a fresh one when the app is opened again.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) connect(); });
 load();
+connect();

@@ -12,7 +12,7 @@ test('sign-in, automatic fields, promote and delete', async t => {
   const auth = { tenant: 't', clientId: 'c', clientSecret: 's', secret: 'k', base: 'http://localhost', allowed: ['me@x.com'] };
   const server = await createApp({ store: await openStore('', file), auth, hosted: true });
   await new Promise(r => server.listen(0, r));
-  t.after(() => server.close());
+  t.after(() => { server.closeAllConnections(); server.close(); });
   const call = async (url, method = 'GET', body, email = 'me@x.com', purpose = 'session') => {
     const res = await fetch(`http://localhost:${server.address().port}${url}`,
       { method, body: body && JSON.stringify(body), headers: { cookie: `session=${seal('k', purpose, { email }, 60)}` } });
@@ -20,8 +20,12 @@ test('sign-in, automatic fields, promote and delete', async t => {
   };
   assert.equal((await call('/api/ventures', 'GET', null, 'stranger@x.com'))[0], 401);
   assert.equal((await call('/api/ventures', 'GET', null, 'me@x.com', 'flow'))[0], 401);
+  const events = await fetch(`http://localhost:${server.address().port}/api/events`, { headers: { cookie: `session=${seal('k', 'session', { email: 'me@x.com' }, 60)}` } });
+  const reader = events.body.getReader(), heard = async () => new TextDecoder().decode((await reader.read()).value);
+  assert.match(await heard(), /retry/);
   const [status, v] = await call('/api/ventures', 'POST', { pitch: 'An app to track team leave requests' });
   assert.equal(status, 201);
+  assert.match(await heard(), /data: changed/);
   assert.equal(v.addedBy, 'Me');
   assert.ok(v.name && v.stage === 'Spark' && v.sales === 'Pre-revenue' && v.domain === 'WorkTech');
   const [, up] = await call('/api/ventures/' + v.id, 'PATCH', { stage: 'Launched', customers: '3' });

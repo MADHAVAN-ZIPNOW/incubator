@@ -22,6 +22,19 @@ const FILES = {
 export async function createApp({ store, auth = authConfig(), hosted = !!process.env.RENDER } = {}) {
   store ||= await openStore();
 
+  // Every open page listens here and reloads the list the moment anyone changes it.
+  const listeners = new Set();
+  const changed = () => listeners.forEach(res => res.write('data: changed\n\n'));
+  const listen = (req, res) => {
+    res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
+    res.write('retry: 3000\n\n');
+    listeners.add(res);
+    const beat = setInterval(() => res.write(': still here\n\n'), 25_000); // keeps proxies from closing a quiet line
+    // The line is renewed every 10 minutes, so someone removed from the list stops hearing about changes.
+    const renew = setTimeout(() => res.end(), 600_000);
+    res.on('close', () => { clearInterval(beat); clearTimeout(renew); listeners.delete(res); });
+  };
+
   const send = (res, status, body, type = 'application/json') => {
     res.writeHead(status, {
       'Content-Type': type, 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY',
@@ -47,6 +60,7 @@ export async function createApp({ store, auth = authConfig(), hosted = !!process
       const items = (await store.list()).sort((a, b) => b.created.localeCompare(a.created));
       return send(res, 200, { items, portfolios: PORTFOLIOS, sales: SALES, durable: store.durable });
     }
+    if (resource === 'events' && m === 'GET') return listen(req, res);
     if (resource === 'export' && m === 'GET') {
       const keys = ['name', 'domain', 'stage', 'sales', 'customers', 'score', 'next', 'pitch', 'link', 'addedBy', 'updatedBy', 'created'];
       // A leading = + - @ would run as a formula in a spreadsheet, so it is quoted off.
@@ -62,6 +76,7 @@ export async function createApp({ store, auth = authConfig(), hosted = !!process
     if (resource === 'ventures' && !id && m === 'POST') {
       const v = { ...venture(await readBody(req)), id: randomUUID(), addedBy: nameOf(auth, req), created: new Date().toISOString() };
       await store.put(v);
+      changed();
       return send(res, 201, v);
     }
     if (resource === 'ventures' && id && m === 'PATCH') {
@@ -69,10 +84,13 @@ export async function createApp({ store, auth = authConfig(), hosted = !!process
       if (!old) return send(res, 404, { error: 'Not found.' });
       const v = { ...old, ...venture(await readBody(req), old), updatedBy: nameOf(auth, req) };
       await store.put(v);
+      changed();
       return send(res, 200, v);
     }
     if (resource === 'ventures' && id && m === 'DELETE') {
-      return (await store.remove(id)) ? send(res, 200, {}) : send(res, 404, { error: 'Not found.' });
+      if (!(await store.remove(id))) return send(res, 404, { error: 'Not found.' });
+      changed();
+      return send(res, 200, {});
     }
     send(res, 404, { error: 'Not found.' });
   }
