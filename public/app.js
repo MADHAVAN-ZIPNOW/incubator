@@ -4,6 +4,18 @@ let data = { items: [], portfolios: {}, sales: [], durable: true };
 let tab = location.hash.slice(1) || 'ideation';
 let page = 0, editing = null, variant = 0;
 
+// One icon and one line per stop on the journey: a bulb, a sprout, a rocket.
+const STOPS = {
+  ideation: ['Where sparks are tested', '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>'],
+  incubation: ['Being built and piloted', '<path d="M12 21v-9M12 12C12 7 8 5 4 5c0 5 3 7 8 7zM12 14c0-4 3-6 8-6 0 4-3 6-8 6zM7 21h10"/>'],
+  ventures: ['Live in the market', '<path d="M5 15c-1 1-2 4-2 6 2 0 5-1 6-2M9 15l-3-3c2-5 7-9 15-9 0 8-4 13-9 15zM15 9h.01"/>'],
+};
+function icon(key) {
+  const span = el('span', { className: 'icon' });
+  span.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${STOPS[key]?.[1] || ''}</svg>`;
+  return span;
+}
+
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
   node.append(...children);
@@ -48,11 +60,15 @@ function layout() {
 
 function render() {
   const portfolios = data.portfolios;
+  if (!Object.keys(portfolios).length) return; // not loaded yet: keep the portfolio named in the address
   if (!portfolios[tab]) tab = 'ideation';
   const inTab = key => data.items.filter(v => portfolios[key]?.stages.includes(v.stage));
+  document.body.dataset.tab = tab;
   $('#tabs').replaceChildren(...Object.entries(portfolios).map(([key, p]) => el('button', {
-    className: key === tab ? 'on' : '', onclick: () => { tab = key; page = 0; location.hash = key; render(); },
-  }, p.title, el('b', {}, String(inTab(key).length)))));
+    className: `stop ${key}${key === tab ? ' on' : ''}`, ariaCurrent: key === tab ? 'page' : 'false',
+    onclick: () => { tab = key; page = 0; location.hash = key; render(); },
+  }, icon(key), el('span', { className: 'label' }, el('strong', {}, p.title), el('small', {}, STOPS[key]?.[0] || '')),
+    el('b', {}, String(inTab(key).length)))));
 
   const items = inTab(tab), size = layout(), pages = Math.max(1, Math.ceil(items.length / size));
   page = Math.min(page, pages - 1);
