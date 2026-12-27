@@ -46,9 +46,9 @@
       <label>Commercial status<select name="sales"></select></label>
       <label>Customers<input name="customers" type="number" min="0" placeholder="0"></label>
       <label>Live link<input name="link" type="url" maxlength="200" placeholder="https://"></label>
-      <label class="third">Impact (1-10)<input name="impact" type="number" min="1" max="10" placeholder="5"></label>
-      <label class="third">Confidence<input name="confidence" type="number" min="1" max="10" placeholder="5"></label>
-      <label class="third">Ease<input name="ease" type="number" min="1" max="10" placeholder="5"></label>
+      <label class="third">Impact<output>5</output><input name="impact" type="range" min="1" max="10" value="5"></label>
+      <label class="third">Confidence<output>5</output><input name="confidence" type="range" min="1" max="10" value="5"></label>
+      <label class="third">Ease<output>5</output><input name="ease" type="range" min="1" max="10" value="5"></label>
       <label class="full">Next step<input name="next" maxlength="120" placeholder="e.g. Interview five users"></label>
       <p id="error" class="full" role="alert"></p>
       <div class="actions full">

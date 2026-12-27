@@ -10,6 +10,8 @@ const PUBLIC = new URL('./public/', import.meta.url);
 const FILES = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
+  '/dropdown.js': ['dropdown.js', 'text/javascript; charset=utf-8'],
+  '/inter.woff2': ['inter.woff2', 'font/woff2'],
   '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
   '/sw.js': ['sw.js', 'text/javascript; charset=utf-8'],
   '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'],

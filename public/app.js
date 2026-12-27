@@ -1,3 +1,5 @@
+import { dropdown, syncDropdowns } from './dropdown.js';
+
 const $ = s => document.querySelector(s);
 const form = $('#form');
 let data = { items: [], portfolios: {}, sales: [], durable: true };
@@ -140,8 +142,10 @@ function open(v) {
   form.elements.stage.replaceChildren(...(v ? [] : [auto()]), ...Object.values(data.portfolios).map(p =>
     el('optgroup', { label: p.title }, ...p.stages.map(s => el('option', { value: s }, s)))));
   form.elements.sales.replaceChildren(...(v ? [] : [auto()]), ...data.sales.map(s => el('option', { value: s }, s)));
-  if (v) for (const key of ['pitch', 'name', 'domain', 'stage', 'sales', 'customers', 'link', 'impact', 'confidence', 'ease', 'next']) form.elements[key].value = v[key] ?? '';
+  if (v) for (const key of ['pitch', 'name', 'domain', 'stage', 'sales', 'customers', 'link', 'impact', 'confidence', 'ease', 'next']) form.elements[key].value = v[key] ?? (['impact', 'confidence', 'ease'].includes(key) ? 5 : '');
   preview();
+  syncDropdowns();
+  showScores();
   $('#editor').showModal();
 }
 
@@ -158,6 +162,9 @@ async function load() {
   render();
 }
 
+const showScores = () => form.querySelectorAll('input[type=range]').forEach(r => { r.previousElementSibling.textContent = r.value; });
+form.addEventListener('input', showScores);
+document.querySelectorAll('select').forEach(dropdown);
 form.elements.name.addEventListener('input', preview);
 $('#suggest').onclick = async () => {
   try {
