@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { PORTFOLIOS, SALES, nameFor, venture } from './lib/model.js';
 import { openStore } from './lib/store.js';
-import { authConfig, handleAuth, ready, userOf } from './lib/auth.js';
+import { authConfig, handleAuth, nameOf, ready, userOf } from './lib/auth.js';
 
 const PUBLIC = new URL('./public/', import.meta.url);
 const FILES = {
@@ -48,7 +48,7 @@ export async function createApp({ store, auth = authConfig(), hosted = !!process
       return send(res, 200, { items, portfolios: PORTFOLIOS, sales: SALES, durable: store.durable });
     }
     if (resource === 'export' && m === 'GET') {
-      const keys = ['name', 'domain', 'stage', 'sales', 'customers', 'score', 'next', 'pitch', 'link', 'created'];
+      const keys = ['name', 'domain', 'stage', 'sales', 'customers', 'score', 'next', 'pitch', 'link', 'addedBy', 'updatedBy', 'created'];
       // A leading = + - @ would run as a formula in a spreadsheet, so it is quoted off.
       const cell = x => `"${String(x ?? '').replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
       const rows = [keys, ...(await store.list()).map(v => keys.map(k => v[k]))].map(r => r.map(cell).join(','));
@@ -60,14 +60,14 @@ export async function createApp({ store, auth = authConfig(), hosted = !!process
       return send(res, 200, { name: nameFor(String(pitch).slice(0, 280), Math.trunc(Number(variant)) || 0) });
     }
     if (resource === 'ventures' && !id && m === 'POST') {
-      const v = { ...venture(await readBody(req)), id: randomUUID(), created: new Date().toISOString() };
+      const v = { ...venture(await readBody(req)), id: randomUUID(), addedBy: nameOf(auth, req), created: new Date().toISOString() };
       await store.put(v);
       return send(res, 201, v);
     }
     if (resource === 'ventures' && id && m === 'PATCH') {
       const old = await store.get(id);
       if (!old) return send(res, 404, { error: 'Not found.' });
-      const v = { ...old, ...venture(await readBody(req), old) };
+      const v = { ...old, ...venture(await readBody(req), old), updatedBy: nameOf(auth, req) };
       await store.put(v);
       return send(res, 200, v);
     }

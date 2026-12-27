@@ -96,7 +96,7 @@ function render() {
     el('b', {}, String(inTab(key).length)))));
 
   const term = $('#search').value.trim().toLowerCase();
-  const matches = inTab(tab).filter(v => !term || `${v.name} ${v.domain} ${v.pitch}`.toLowerCase().includes(term));
+  const matches = inTab(tab).filter(v => !term || `${v.name} ${v.domain} ${v.pitch} ${v.addedBy || ''}`.toLowerCase().includes(term));
   if ($('#sort').value === 'score') matches.sort((a, b) => (b.score || 50) - (a.score || 50));
   const items = matches, size = layout(), pages = Math.max(1, Math.ceil(items.length / size));
   page = Math.min(page, pages - 1);
@@ -118,7 +118,8 @@ function card(v) {
       el('em', { className: 'stage' }, v.stage),
       el('em', { className: 'score', title: 'ICE score' }, '★ ' + (v.score || 50)),
       el('em', { className: v.sales === 'Revenue generating' ? 'good' : '' }, v.sales),
-      el('em', {}, v.customers ? `${v.customers} customer${v.customers > 1 ? 's' : ''}` : 'No customers')));
+      el('em', {}, v.customers ? `${v.customers} customer${v.customers > 1 ? 's' : ''}` : 'No customers')),
+    ...(v.addedBy ? [el('span', { className: 'by' }, 'Added by ' + v.addedBy)] : []));
 }
 
 function preview() {
@@ -137,7 +138,8 @@ function open(v) {
   $('#advance').hidden = !following;
   $('#advance').textContent = following ? `Advance to ${following}` : '';
   $('#advance').onclick = () => { form.elements.stage.value = following; form.requestSubmit(); };
-  $('#age').textContent = v ? `${days(v)} day${days(v) === 1 ? '' : 's'} in ${v.stage}` : '';
+  $('#age').textContent = v ? [`${days(v)} day${days(v) === 1 ? '' : 's'} in ${v.stage}`,
+    v.addedBy && `added by ${v.addedBy}`, v.updatedBy && `last edited by ${v.updatedBy}`].filter(Boolean).join(' · ') : '';
   const auto = () => el('option', { value: '' }, 'Automatic');
   form.elements.stage.replaceChildren(...(v ? [] : [auto()]), ...Object.values(data.portfolios).map(p =>
     el('optgroup', { label: p.title }, ...p.stages.map(s => el('option', { value: s }, s)))));

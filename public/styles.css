@@ -51,6 +51,7 @@ small { color: var(--muted); }
 .logo { width: 40px; height: 40px; border-radius: 10px; flex: none; }
 .pitch { flex: 1; min-height: 0; overflow: hidden; color: var(--muted); }
 .next { display: block; margin-top: 4px; color: var(--green); font-size: 13px; }
+.by { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
 .steps { display: flex; gap: 3px; }
 .steps i { flex: 1; height: 3px; border-radius: 3px; background: #ececef; }
 .steps i.done { background: var(--green); }

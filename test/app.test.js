@@ -22,6 +22,7 @@ test('sign-in, automatic fields, promote and delete', async t => {
   assert.equal((await call('/api/ventures', 'GET', null, 'me@x.com', 'flow'))[0], 401);
   const [status, v] = await call('/api/ventures', 'POST', { pitch: 'An app to track team leave requests' });
   assert.equal(status, 201);
+  assert.equal(v.addedBy, 'Me');
   assert.ok(v.name && v.stage === 'Spark' && v.sales === 'Pre-revenue' && v.domain === 'WorkTech');
   const [, up] = await call('/api/ventures/' + v.id, 'PATCH', { stage: 'Launched', customers: '3' });
   assert.equal(up.stage, 'Launched');
