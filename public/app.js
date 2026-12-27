@@ -139,7 +139,7 @@ $('#delete').onclick = async () => {
 };
 $('#unlock').onsubmit = async event => {
   event.preventDefault();
-  localStorage.passcode = event.target.elements.passcode.value;
+  localStorage.passcode = event.target.elements.passcode.value.trim();
   try {
     data = await api('ventures');
     $('#lock').close();
