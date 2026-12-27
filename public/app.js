@@ -39,7 +39,7 @@ async function api(path, method = 'GET', body) {
 // The logo is drawn from the name, so the same name always gets the same logo.
 function logo(name) {
   const h = [...name].reduce((a, c) => (Math.imul(a, 31) + c.charCodeAt(0)) >>> 0, 7);
-  const [bg, ink] = [['#9b1b30', '#f6e7c8'], ['#0f5d46', '#f6e7c8'], ['#d9bc8c', '#7a1426'], ['#d9bc8c', '#0b4936']][h % 4];
+  const [bg, ink] = [['#6e1423', '#f3e6c9'], ['#0b3d2e', '#f3e6c9'], ['#d8c29a', '#5a101c'], ['#d8c29a', '#0b3d2e']][h % 4];
   const shape = [
     '<circle cx="50" cy="12" r="44"/>', '<path d="M0 62 64 0v30L30 64z"/>', '<circle cx="8" cy="58" r="34"/>',
     '<path d="M32 4 60 32 32 60 4 32z"/>', '<rect x="34" width="30" height="64"/>', '<path d="M0 0h64L0 40z"/>',
