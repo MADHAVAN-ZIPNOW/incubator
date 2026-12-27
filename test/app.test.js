@@ -5,18 +5,21 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createApp } from '../server.js';
 import { openStore } from '../lib/store.js';
+import { seal } from '../lib/auth.js';
 
-test('passcode, automatic fields, promote and delete', async t => {
+test('sign-in, automatic fields, promote and delete', async t => {
   const file = path.join(await mkdtemp(path.join(tmpdir(), 'hub-')), 'v.json');
-  const server = await createApp({ store: await openStore('', file), passcode: 'open sesame', hosted: true });
+  const auth = { tenant: 't', clientId: 'c', clientSecret: 's', secret: 'k', base: 'http://localhost', allowed: ['me@x.com'] };
+  const server = await createApp({ store: await openStore('', file), auth, hosted: true });
   await new Promise(r => server.listen(0, r));
   t.after(() => server.close());
-  const call = async (url, method = 'GET', body, code = 'open sesame') => {
+  const call = async (url, method = 'GET', body, email = 'me@x.com', purpose = 'session') => {
     const res = await fetch(`http://localhost:${server.address().port}${url}`,
-      { method, body: body && JSON.stringify(body), headers: { 'x-passcode': encodeURIComponent(code) } });
+      { method, body: body && JSON.stringify(body), headers: { cookie: `session=${seal('k', purpose, { email }, 60)}` } });
     return [res.status, await res.json()];
   };
-  assert.equal((await call('/api/ventures', 'GET', null, 'nope'))[0], 401);
+  assert.equal((await call('/api/ventures', 'GET', null, 'stranger@x.com'))[0], 401);
+  assert.equal((await call('/api/ventures', 'GET', null, 'me@x.com', 'flow'))[0], 401);
   const [status, v] = await call('/api/ventures', 'POST', { pitch: 'An app to track team leave requests' });
   assert.equal(status, 201);
   assert.ok(v.name && v.stage === 'Spark' && v.sales === 'Pre-revenue' && v.domain === 'WorkTech');

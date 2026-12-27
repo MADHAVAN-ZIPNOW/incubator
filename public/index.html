@@ -14,6 +14,7 @@
   <header>
     <div class="brand"><img src="/icon-192.png" alt=""><span>Incubator Hub</span></div>
     <nav id="tabs" aria-label="Portfolios"></nav>
+    <a id="signout" href="/auth/logout">Sign out</a>
     <button id="add" class="primary">+ New<span class="wide"> venture</span></button>
   </header>
   <p id="notice" hidden></p>
@@ -45,12 +46,12 @@
   </dialog>
 
   <dialog id="lock">
-    <form id="unlock">
-      <h2 class="full">Incubator Hub</h2>
-      <label class="full">Team passcode<input name="passcode" type="password" required autocomplete="current-password"></label>
-      <p id="lockError" class="full" role="alert"></p>
-      <div class="actions full"><button class="primary">Open</button></div>
-    </form>
+    <div class="signin">
+      <img src="/icon-192.png" alt="">
+      <h2>Incubator Hub</h2>
+      <p id="lockError" role="alert"></p>
+      <a class="primary" href="/auth/login">Sign in with Microsoft</a>
+    </div>
   </dialog>
   <script type="module" src="/app.js"></script>
 </body>

@@ -41,6 +41,10 @@ footer { display: flex; justify-content: space-between; align-items: center; pad
 dialog { margin: auto; width: min(560px, calc(100vw - 20px)); max-height: calc(100dvh - 16px); border: 1px solid var(--sand); border-top: 5px solid var(--red); border-radius: 18px; padding: 18px 20px; color: var(--ink); }
 dialog::backdrop { background: rgb(42 31 29 / .45); }
 #lock::backdrop { background: #fff; }
+.signin { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.signin img { width: 64px; height: 64px; border-radius: 16px; }
+.signin a { text-decoration: none; border-radius: 999px; padding: 10px 24px; }
+#signout { color: var(--muted); font-size: 13px; white-space: nowrap; }
 form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
 .full, .head { grid-column: 1 / -1; }
 .head { display: flex; gap: 12px; align-items: center; }

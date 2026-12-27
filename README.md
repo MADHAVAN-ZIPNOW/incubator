@@ -14,7 +14,9 @@ filled in automatically by simple rules (no AI service). You can change any of t
 
 | Variable | Purpose |
 |---|---|
-| `APP_PASSCODE` | Team passcode. Required on Render. |
+| `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` | Microsoft app registration, redirect URI `<site>/auth/callback`. |
+| `ALLOWED_USERS` | Comma-separated e-mails that may sign in. |
+| `SESSION_SECRET` | Long random string that signs the sign-in cookie. |
 | `DATABASE_URL` | Postgres. Without it entries are stored in `data/` and lost on a hosted restart. |
 
 ## On a phone

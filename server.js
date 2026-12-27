@@ -1,9 +1,10 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { randomUUID, createHash, timingSafeEqual } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { PORTFOLIOS, SALES, nameFor, venture } from './lib/model.js';
 import { openStore } from './lib/store.js';
+import { authConfig, handleAuth, ready, userOf } from './lib/auth.js';
 
 const PUBLIC = new URL('./public/', import.meta.url);
 const FILES = {
@@ -15,11 +16,9 @@ const FILES = {
   '/icon-192.png': ['icon-192.png', 'image/png'],
   '/icon-512.png': ['icon-512.png', 'image/png'],
 };
-const digest = s => createHash('sha256').update(String(s)).digest();
 
-export async function createApp({ store, passcode = process.env.APP_PASSCODE || '', hosted = !!process.env.RENDER } = {}) {
+export async function createApp({ store, auth = authConfig(), hosted = !!process.env.RENDER } = {}) {
   store ||= await openStore();
-  let failures = 0, since = Date.now();
 
   const send = (res, status, body, type = 'application/json') => {
     res.writeHead(status, {
@@ -38,12 +37,8 @@ export async function createApp({ store, passcode = process.env.APP_PASSCODE || 
   };
 
   async function api(req, res, path) {
-    if (hosted && !passcode) return send(res, 503, { error: 'Set APP_PASSCODE on the server first.' });
-    if (Date.now() - since > 60_000) { failures = 0; since = Date.now(); }
-    if (passcode && !timingSafeEqual(digest(req.headers['x-passcode'] || ''), digest(encodeURIComponent(passcode)))) {
-      if (++failures > 20) return send(res, 429, { error: 'Too many attempts. Wait a minute.' });
-      return send(res, 401, { error: 'Wrong passcode.' });
-    }
+    if (hosted && !ready(auth)) return send(res, 503, { error: 'Sign-in is not set up on the server yet.' });
+    if ((hosted || ready(auth)) && !userOf(auth, req)) return send(res, 401, { error: 'Please sign in.' });
     const [, , resource, id] = path.split('/');
     const m = req.method;
     if (resource === 'ventures' && !id && m === 'GET') {
@@ -73,9 +68,11 @@ export async function createApp({ store, passcode = process.env.APP_PASSCODE || 
   }
 
   return createServer(async (req, res) => {
-    const path = req.url.split('?')[0];
+    const url = new URL(req.url, 'http://local');
+    const path = url.pathname;
     try {
       if (path === '/api/health') return send(res, 200, { status: 'ok' });
+      if (['/auth/login', '/auth/callback', '/auth/logout'].includes(path)) return await handleAuth(auth, req, res, url);
       if (path.startsWith('/api/')) return await api(req, res, path);
       const file = FILES[path];
       if (!file) return send(res, 404, { error: 'Not found.' });

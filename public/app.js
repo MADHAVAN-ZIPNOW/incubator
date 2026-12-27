@@ -15,7 +15,7 @@ async function api(path, method = 'GET', body) {
   try {
     res = await fetch('/api/' + path, {
       method, body: body && JSON.stringify(body),
-      headers: { 'x-passcode': encodeURIComponent(localStorage.passcode || ''), 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
     });
   } catch { throw new Error('No connection to the server.'); }
   const json = await res.json().catch(() => ({}));
@@ -137,15 +137,6 @@ $('#delete').onclick = async () => {
   try { await api('ventures/' + editing.id, 'DELETE'); $('#editor').close(); await load(); }
   catch (e) { $('#error').textContent = e.message; }
 };
-$('#unlock').onsubmit = async event => {
-  event.preventDefault();
-  localStorage.passcode = event.target.elements.passcode.value.trim();
-  try {
-    data = await api('ventures');
-    $('#lock').close();
-    await load();
-  } catch (e) { $('#lockError').textContent = e.message; }
-};
 $('#lock').addEventListener('cancel', e => e.preventDefault());
 $('#add').onclick = () => open();
 $('#cancel').onclick = () => $('#editor').close();
@@ -167,4 +158,6 @@ $('#grid').addEventListener('touchend', e => {
 addEventListener('hashchange', () => { if (location.hash.slice(1) !== tab) { tab = location.hash.slice(1); page = 0; render(); } });
 new ResizeObserver(() => render()).observe($('#grid'));
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+const problem = { denied: 'This account is not allowed here.', failed: 'Sign-in did not finish. Please try again.', setup: 'Sign-in is not set up on the server yet.' };
+$('#lockError').textContent = problem[new URLSearchParams(location.search).get('error')] || '';
 load();
