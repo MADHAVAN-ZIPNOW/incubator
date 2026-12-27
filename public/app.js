@@ -226,6 +226,11 @@ function connect() {
   live?.close();
   live = new EventSource('/api/events');
   live.onopen = live.onmessage = () => load();
+  // The browser gives up after an error page (such as a 502 while the server wakes), so try again ourselves.
+  const line = live;
+  line.onerror = () => {
+    if (line.readyState === EventSource.CLOSED) setTimeout(() => { if (line === live && !$('#lock').open) connect(); }, 5000);
+  };
 }
 // A phone pauses the line in the background, so start a fresh one when the app is opened again.
 document.addEventListener('visibilitychange', () => { if (!document.hidden) connect(); });
