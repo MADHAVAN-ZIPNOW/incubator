@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: incubator-hub
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_PASSCODE     # the team passcode that opens the app
+        sync: false
+      - key: DATABASE_URL     # Postgres connection string, so entries survive restarts
+        sync: false

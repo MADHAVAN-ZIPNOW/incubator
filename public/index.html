@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Incubator Hub</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="/icon-192.png" alt=""><span>Incubator Hub</span></div>
+    <nav id="tabs" aria-label="Portfolios"></nav>
+    <button id="add" class="primary">+ New<span class="wide"> venture</span></button>
+  </header>
+  <p id="notice" hidden></p>
+  <main id="grid"></main>
+  <footer>
+    <button id="prev">&larr; Previous</button>
+    <span id="page"></span>
+    <button id="next">Next &rarr;</button>
+  </footer>
+
+  <dialog id="editor">
+    <form id="form">
+      <div class="head"><div id="logo"></div><h2 id="heading"></h2></div>
+      <label class="full">What is the idea?<textarea name="pitch" rows="2" maxlength="280" required minlength="5"
+        placeholder="e.g. An app to track team leave requests"></textarea></label>
+      <label>Name<span class="row"><input name="name" maxlength="40" placeholder="Automatic"><button type="button" id="suggest" title="Suggest a name">&#8635;</button></span></label>
+      <label>Domain<input name="domain" maxlength="30" placeholder="Automatic"></label>
+      <label>Stage<select name="stage"></select></label>
+      <label>Commercial status<select name="sales"></select></label>
+      <label>Customers<input name="customers" type="number" min="0" placeholder="0"></label>
+      <label>Live link<input name="link" type="url" maxlength="200" placeholder="https://"></label>
+      <p id="error" class="full" role="alert"></p>
+      <div class="actions full">
+        <button type="button" id="delete" class="danger">Delete</button>
+        <button type="button" id="cancel">Cancel</button>
+        <button class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="lock">
+    <form id="unlock">
+      <h2 class="full">Incubator Hub</h2>
+      <label class="full">Team passcode<input name="passcode" type="password" required autocomplete="current-password"></label>
+      <p id="lockError" class="full" role="alert"></p>
+      <div class="actions full"><button class="primary">Open</button></div>
+    </form>
+  </dialog>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
